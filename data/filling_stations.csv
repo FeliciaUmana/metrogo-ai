@@ -1,0 +1,7 @@
+station_id,name,corridor,km_marker,is_last_stop_before_lonely_stretch,status,station_type
+PH01,"NNPC Mega Station, Aba Road (Garrison)",Rumuokoro -> Garrison,6.2,0,Active,Petrol/CNG
+PH02,"TotalEnergies, Rumuokoro Roundabout",Choba -> Eleme Junction,4.0,0,Active,Petrol
+PH03,"Mobil Filling Station, Eleme Junction",Eleme Junction -> Onne Port,1.5,1,Active,Petrol/EV
+PH04,"Oando Station, Airport Road (Rukpokwu)",Airport Road -> Rumuola,3.0,1,Active,Petrol
+PH05,"Conoil Station, Peter Odili Road",Ada George -> Peter Odili Road,9.5,0,Active,Petrol/EV
+PH06,"NNPC Retail, East-West Road (Choba)",Choba -> Eleme Junction,1.0,1,Active,Petrol/CNG
