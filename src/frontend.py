@@ -1,6 +1,7 @@
 import sys
 import os
 from datetime import time
+from urllib.parse import urlencode
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
@@ -19,20 +20,6 @@ st.title("MetroGo: Port Harcourt AI Transit, Route & Fuel-Safety Co-Pilot")
 @st.cache_resource
 def load_local_model():
     return joblib.load("src/eta_model.pkl")
-
-@st.cache_data(ttl=3600)
-def get_road_route_coords(start_lat, start_lon, end_lat, end_lon):
-    """Fetches real road-following coordinates from OSRM so the map draws the actual street route."""
-    url = f"http://project-osrm.org{start_lon},{start_lat};{end_lon},{end_lat}?overview=full&geometries=geojson"
-    try:
-        res = requests.get(url, timeout=4).json()
-        if res.get("code") == "Ok":
-            # OSRM returns [lon, lat] pairs
-            return res["routes"][0]["geometry"]["coordinates"]
-    except Exception:
-        pass
-    # Fallback straight path if routing service is busy
-    return [[start_lon, start_lat], [end_lon, end_lat]]
 
 # Real Port Harcourt routes with automatic distances, start GPS & destination GPS
 PH_ROUTES = {
@@ -77,7 +64,6 @@ with col1:
 
     st.info(f"Automatic Route Distance: **{distance} km**")
 
-    # User chooses their own departure time directly
     dep_time = st.time_input("Select Your Departure Time", value=time(8, 0))
     hour = dep_time.hour
 
@@ -153,20 +139,18 @@ with col2:
         else:
             st.success(f"✅ {fuel['alert_message']}")
 
-        # Draw real road route line + Start (Green), Destination (Red), and Filling Station (Yellow) pins
-        road_path = get_road_route_coords(curr_lat, curr_lon, dest_lat, dest_lon)
-        path_df = pd.DataFrame([{"name": corridor, "path": road_path}])
-
+        # Clean pin-only map: Start (Green), Nearest Filling Station (Yellow), Destination (Red)
         markers = [
-            {"name": f"START: {corridor.split(' -> ')[0]}", "lat": curr_lat, "lon": curr_lon, "color": [0, 200, 83, 255]},
-            {"name": f"DESTINATION: {corridor.split(' -> ')[1]}", "lat": dest_lat, "lon": dest_lon, "color": [255, 61, 0, 255]},
+            {"name": f"START: {corridor.split(' -> ')[0]}", "lat": curr_lat, "lon": curr_lon, "color":, "radius": 280},
+            {"name": f"DESTINATION: {corridor.split(' -> ')[1]}", "lat": dest_lat, "lon": dest_lon, "color":, "radius": 280},
         ]
         if fuel.get("station_lat") and fuel.get("station_lon"):
             markers.append({
                 "name": f"FUEL STOP: {fuel['nearest_station_name']}",
                 "lat": fuel["station_lat"],
                 "lon": fuel["station_lon"],
-                "color": [255, 214, 0, 255]
+                "color":,
+                "radius": 180
             })
         markers_df = pd.DataFrame(markers)
 
@@ -177,37 +161,33 @@ with col2:
             pitch=0
         )
 
-        route_layer = pdk.Layer(
-            "PathLayer",
-            data=path_df,
-            get_path="path",
-            get_width=6,
-            width_min_pixels=4,
-            get_color=[0, 150, 255, 220],
-            pickable=True
-        )
-
         pin_layer = pdk.Layer(
             "ScatterplotLayer",
             data=markers_df,
             get_position=["lon", "lat"],
             get_color="color",
-            get_radius=220,
-            radius_min_pixels=8,
+            get_radius="radius",
+            radius_min_pixels=7,
             pickable=True
         )
 
         st.pydeck_chart(pdk.Deck(
-            layers=[route_layer, pin_layer],
+            layers=[pin_layer],
             initial_view_state=view_state,
             tooltip={"text": "{name}"}
         ))
-        st.caption("🟢 **Green:** Start Point  |  🔵 **Blue Line:** Driving Route  |  🟡 **Yellow:** Nearest Filling Station  |  🔴 **Red:** Destination")
+        st.caption("🟢 **Green:** Start Point  |  🟡 **Yellow:** Nearest Filling Station  |  🔴 **Red:** Destination")
 
-        # Direct Turn-by-Turn Phone Navigation Link (includes Fuel Station stop automatically if low fuel!)
+        params = {
+            "api": "1",
+            "origin": f"{curr_lat},{curr_lon}",
+            "destination": f"{dest_lat},{dest_lon}",
+            "travelmode": "driving",
+        }
         if fuel["is_low_fuel"] and fuel.get("station_lat"):
-            gmaps_url = f"https://google.com{curr_lat},{curr_lon}&destination={dest_lat},{dest_lon}&waypoints={fuel['station_lat']},{fuel['station_lon']}&travelmode=driving"
+            params["waypoints"] = f"{fuel['station_lat']},{fuel['station_lon']}"
+            gmaps_url = "https://google.com?" + urlencode(params)
             st.link_button("🧭 Open Turn-by-Turn Directions in Google Maps (With Fuel Stop)", gmaps_url)
         else:
-            gmaps_url = f"https://google.com{curr_lat},{curr_lon}&destination={dest_lat},{dest_lon}&travelmode=driving"
+            gmaps_url = "https://google.com?" + urlencode(params)
             st.link_button("🧭 Open Turn-by-Turn Directions in Google Maps", gmaps_url)
