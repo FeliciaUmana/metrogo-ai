@@ -15,22 +15,18 @@ def calculate_trip_fare(
         surge += 0.15
 
     if transport_mode == "Private Ride-Hailing (Car)":
-        # Realistic Port Harcourt Bolt/inDrive economy rates
         base_fare = 300.0
         distance_charge = distance_km * 95.0
         time_charge = duration_mins * 12.0
         subtotal = base_fare + distance_charge + time_charge
         raw_total = max(subtotal * surge, 700.0)
-        # Round to nearest ₦50 for realistic cash/transfer pricing
         total_fare = round(raw_total / 50.0) * 50.0
     else:
-        # Realistic Port Harcourt Commercial Bus / Shared Taxi rates (₦300 - ₦800 intra-city)
         base_fare = 150.0
         distance_charge = distance_km * 30.0
         time_charge = duration_mins * 3.0
         subtotal = base_fare + distance_charge + time_charge
         raw_total = max(subtotal * surge, 250.0)
-        # Round to nearest ₦50 (standard Naira denominations)
         total_fare = round(raw_total / 50.0) * 50.0
 
     breakdown = FareBreakdown(
