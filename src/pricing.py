@@ -12,7 +12,6 @@ def calculate_trip_fare(
         distance_charge = distance_km * 200.0
         time_charge = duration_mins * 30.0
     else:
-        # Realistic Shared Bus / Drop-Taxi Port Harcourt pricing
         base_fare = 150.0
         distance_charge = distance_km * 35.0
         time_charge = duration_mins * 5.0
@@ -28,6 +27,7 @@ def calculate_trip_fare(
     total_fare = round(subtotal * surge, 2)
 
     breakdown = FareBreakdown(
+        transport_mode=transport_mode,
         base_fare_ngn=base_fare,
         distance_charge_ngn=round(distance_charge, 2),
         time_charge_ngn=round(time_charge, 2),
