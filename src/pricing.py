@@ -12,16 +12,16 @@ def calculate_trip_fare(
         distance_charge = distance_km * 200.0
         time_charge = duration_mins * 30.0
     else:
-        base_fare = 150.0
-        distance_charge = distance_km * 35.0
-        time_charge = duration_mins * 5.0
+        base_fare = 100.0
+        distance_charge = distance_km * 30.0
+        time_charge = duration_mins * 5.75
 
     is_rush_hour = (7 <= hour_of_day <= 9) or (16 <= hour_of_day <= 19)
     surge = 1.0
     if is_rush_hour:
-        surge += 0.2
+        surge += 0.10
     if is_raining == 1:
-        surge += 0.3
+        surge += 0.15
 
     subtotal = base_fare + distance_charge + time_charge
     total_fare = round(subtotal * surge, 2)
