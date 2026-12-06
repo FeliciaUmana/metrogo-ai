@@ -1,7 +1,16 @@
-station_id,name,corridor,km_marker,is_last_stop_before_lonely_stretch,status,station_type
-PH01,"NNPC Mega Station, Aba Road (Garrison)",Rumuokoro -> Garrison,6.2,0,Active,Petrol/CNG
-PH02,"TotalEnergies, Rumuokoro Roundabout",Choba -> Eleme Junction,4.0,0,Active,Petrol
-PH03,"Mobil Filling Station, Eleme Junction",Eleme Junction -> Onne Port,1.5,1,Active,Petrol/EV
-PH04,"Oando Station, Airport Road (Rukpokwu)",Airport Road -> Rumuola,3.0,1,Active,Petrol
-PH05,"Conoil Station, Peter Odili Road",Ada George -> Peter Odili Road,9.5,0,Active,Petrol/EV
-PH06,"NNPC Retail, East-West Road (Choba)",Choba -> Eleme Junction,1.0,1,Active,Petrol/CNG
+station_id,name,latitude,longitude,is_last_stop_before_lonely_stretch,status,station_type
+PH_001,"NNPC Mega Station, Aba Road (Garrison)",4.8056,7.0085,0,Active,Petrol/CNG
+PH_002,"TotalEnergies, Rumuokoro Roundabout",4.8678,7.0014,0,Active,Petrol
+PH_003,"Mobil Filling Station, Eleme Junction",4.8515,7.065,1,Active,Petrol/EV
+PH_004,"Oando Station, Airport Road (Rukpokwu)",4.9021,6.9982,1,Active,Petrol
+PH_005,"Conoil Station, Peter Odili Road",4.8124,7.0432,0,Active,Petrol/EV
+PH_006,"NNPC Retail, East-West Road (Choba)",4.8942,6.9125,1,Active,Petrol/CNG
+PH_007,"TotalEnergies, Garrison Junction",4.8012,7.0068,0,Active,Petrol
+PH_008,"MRS Oil Station, Rumuola Junction",4.8325,7.0049,0,Active,Petrol
+PH_009,"AP / Ardova Station, Trans-Amadi Industrial Layout",4.8165,7.031,0,Active,Petrol/CNG
+PH_010,"Enyo Retail Station, Ada George Road",4.841,6.982,0,Active,Petrol
+PH_011,"Mobil Station, GRA Phase 2 (Tombia Street)",4.8218,6.9945,0,Active,Petrol/EV
+PH_012,"NNPC Station, Oil Mill / Aba Expressway",4.8562,7.0588,1,Active,Petrol/CNG
+PH_013,"TotalEnergies, Woji Town",4.827,7.0515,0,Active,Petrol
+PH_014,"Conoil Station, Ikwerre Road (Mile 3)",4.8045,6.9912,0,Active,Petrol
+PH_015,"Oando Station, Onne Port Expressway",4.745,7.142,1,Active,Petrol/CNG
