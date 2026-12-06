@@ -8,9 +8,9 @@ def calculate_trip_fare(
     transport_mode: str = "Shared Bus / Taxi"
 ):
     if transport_mode == "Private Ride-Hailing (Car)":
-        base_fare = 500.0
-        distance_charge = distance_km * 200.0
-        time_charge = duration_mins * 30.0
+        base_fare = 310.0
+        distance_charge = distance_km * 100.0
+        time_charge = duration_mins * 10.0
     else:
         base_fare = 100.0
         distance_charge = distance_km * 30.0
