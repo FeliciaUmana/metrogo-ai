@@ -5,12 +5,12 @@ from src.schemas import TripRequest, TripResponse
 from src.pricing import calculate_trip_fare
 from src.fuel_monitor import check_fuel_safety
 
-app = FastAPI(title="MetroGo AI Transit & Fuel-Safe API", version="2.0.0")
+app = FastAPI(title="MetroGo AI Transit & GPS Fuel-Safety API", version="3.1.0")
 eta_model = joblib.load("src/eta_model.pkl")
 
 @app.get("/health")
 def health_check():
-    return {"status": "online", "model": "RandomForestRegressor", "fuel_safety": "enabled"}
+    return {"status": "online", "model": "RandomForestRegressor", "gps_fuel_safety": "enabled"}
 
 @app.post("/predict-trip", response_model=TripResponse)
 def predict_trip(trip: TripRequest):
@@ -29,7 +29,11 @@ def predict_trip(trip: TripRequest):
         traffic = "Clear"
 
     total_fare, breakdown = calculate_trip_fare(
-        trip.distance_km, predicted_mins, trip.hour_of_day, trip.is_raining
+        trip.distance_km,
+        predicted_mins,
+        trip.hour_of_day,
+        trip.is_raining,
+        trip.transport_mode
     )
 
     fuel_status = check_fuel_safety(
@@ -37,7 +41,9 @@ def predict_trip(trip: TripRequest):
         predicted_mins=predicted_mins,
         fuel_liters_left=trip.fuel_liters_left,
         km_per_liter=trip.km_per_liter or 10.0,
-        route_corridor=trip.route_corridor or "Rumuokoro -> Garrison"
+        route_corridor=trip.route_corridor or "Rumuokoro -> Garrison",
+        current_lat=trip.current_lat or 4.8678,
+        current_lon=trip.current_lon or 7.0014
     )
 
     return TripResponse(

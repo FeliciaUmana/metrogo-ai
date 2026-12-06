@@ -20,7 +20,7 @@ def test_valid_trip_and_fuel_alert():
     assert response.status_code == 200
     data = response.json()
     assert data["estimated_duration_mins"] > 0
-    assert data["fare_breakdown"]["surge_multiplier"] == 1.5
+    assert data["fare_breakdown"]["surge_multiplier"] == 1.25
     assert data["fuel_alert"]["is_low_fuel"] is True
     assert data["fuel_alert"]["play_audio_chime"] is True
 
