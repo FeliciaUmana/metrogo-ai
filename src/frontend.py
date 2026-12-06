@@ -141,15 +141,15 @@ with col2:
 
         # Clean pin-only map: Start (Green), Nearest Filling Station (Yellow), Destination (Red)
         markers = [
-            {"name": f"START: {corridor.split(' -> ')[0]}", "lat": curr_lat, "lon": curr_lon, "color":, "radius": 280},
-            {"name": f"DESTINATION: {corridor.split(' -> ')[1]}", "lat": dest_lat, "lon": dest_lon, "color":, "radius": 280},
+            {"name": f"START: {corridor.split(' -> ')[0]}", "lat": curr_lat, "lon": curr_lon, "color": (0, 200, 83, 255), "radius": 280},
+            {"name": f"DESTINATION: {corridor.split(' -> ')[1]}", "lat": dest_lat, "lon": dest_lon, "color": (0, 200, 83, 255), "radius": 280},
         ]
         if fuel.get("station_lat") and fuel.get("station_lon"):
             markers.append({
                 "name": f"FUEL STOP: {fuel['nearest_station_name']}",
                 "lat": fuel["station_lat"],
                 "lon": fuel["station_lon"],
-                "color":,
+                "color": (0, 200, 83, 255),
                 "radius": 180
             })
         markers_df = pd.DataFrame(markers)
