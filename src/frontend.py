@@ -1,4 +1,4 @@
-# Set-Content -Path src\frontend.py -Value @'
+#Set-Content -Path src\frontend.py -Value @'
 import sys
 import os
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
@@ -8,7 +8,6 @@ import streamlit.components.v1 as components
 import requests
 import joblib
 import pandas as pd
-import pydeck as pdk
 from src.pricing import calculate_trip_fare
 from src.fuel_monitor import check_fuel_safety, haversine_km
 
@@ -232,14 +231,15 @@ with right_col:
         nearby_top5["Meters Away"] = (nearby_top5["Distance (km)"] * 1000).astype(int)
 
         st.subheader("Live GPS Map · Origin vs. Nearby Stations")
-        pin_rows = [{"name": f"Your Location ({current_spot})", "lat": curr_lat, "lon": curr_lon, "color": [15, 23, 42, 255]}]
-        for idx, row in nearby_top5.iterrows():
-            pin_color = [220, 38, 38, 255] if row["name"] == fuel["nearest_station_name"] else [5, 150, 105, 255]
+        st.caption("🔵 Blue = Your Current Location | 🔴 Red = Nearest Station | 🟢 Green = Other Nearby Stations")
+        pin_rows = [{"lat": curr_lat, "lon": curr_lon, "color": "#2563EB", "size": 180}]
+        for _, row in nearby_top5.iterrows():
+            pin_color = "#DC2626" if row["name"] == fuel["nearest_station_name"] else "#059669"
             pin_rows.append({
-                "name": f"{row['name']} ({row['Distance (km)']} km)",
-                "lat": row["latitude"],
-                "lon": row["longitude"],
-                "color": pin_color
+                "lat": float(row["latitude"]),
+                "lon": float(row["longitude"]),
+                "color": pin_color,
+                "size": 150
             })
 
         pins_df = pd.DataFrame(pin_rows)
