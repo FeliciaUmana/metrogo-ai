@@ -1,4 +1,4 @@
-# Set-Content -Path src\frontend.py -Value @"
+# Set-Content -Path src\frontend.py -Value @'
 import sys
 import os
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
@@ -25,10 +25,7 @@ st.markdown("""
 
     html, body, [class*="css"] {
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-        background-color: #F8FAFC;
-        color: #0F172A;
     }
-
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
     header {visibility: hidden;}
@@ -37,7 +34,6 @@ st.markdown("""
         padding-bottom: 2rem;
         max-width: 1280px;
     }
-
     .metro-topbar {
         background-color: #0F172A;
         color: #FFFFFF;
@@ -47,7 +43,6 @@ st.markdown("""
         justify-content: space-between;
         align-items: center;
         margin-bottom: 1.5rem;
-        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
     }
     .metro-brand {
         font-size: 1.35rem;
@@ -66,47 +61,7 @@ st.markdown("""
         border-radius: 999px;
         font-size: 0.75rem;
         font-weight: 600;
-        letter-spacing: 0.04em;
     }
-
-    .transit-card {
-        background: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-radius: 12px;
-        padding: 1.35rem;
-        margin-bottom: 1rem;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-    }
-    .card-label {
-        font-size: 0.75rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: #64748B;
-        margin-bottom: 0.45rem;
-    }
-    .kpi-value {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 1.8rem;
-        font-weight: 700;
-        color: #0F172A;
-        line-height: 1.2;
-    }
-
-    .badge-clear { background: #DCFCE7; color: #166534; padding: 3px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; display: inline-block; margin-top: 6px; }
-    .badge-moderate { background: #FEF3C7; color: #92400E; padding: 3px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; display: inline-block; margin-top: 6px; }
-    .badge-heavy { background: #FEE2E2; color: #991B1B; padding: 3px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; display: inline-block; margin-top: 6px; }
-
-    .receipt-row {
-        display: flex;
-        justify-content: space-between;
-        padding: 0.55rem 0;
-        border-bottom: 1px dashed #E2E8F0;
-        font-size: 0.92rem;
-    }
-    .receipt-row:last-child { border-bottom: none; }
-    .receipt-mono { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
-
     div.stButton > button:first-child {
         background-color: #0F172A;
         color: #FFFFFF;
@@ -119,18 +74,6 @@ st.markdown("""
     }
     div.stButton > button:first-child:hover {
         background-color: #1E293B;
-    }
-
-    .nav-btn {
-        display: inline-block;
-        background-color: #059669;
-        color: #FFFFFF !important;
-        text-decoration: none;
-        padding: 0.65rem 1.1rem;
-        border-radius: 8px;
-        font-weight: 600;
-        font-size: 0.88rem;
-        margin-top: 0.75rem;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -174,14 +117,14 @@ CORRIDOR_DISTANCES = {
 left_col, right_col = st.columns([1.05, 1.45], gap="large")
 
 with left_col:
-    st.markdown('<div class="card-label">STEP 1 · ROUTE & VEHICLE PARAMETERS</div>', unsafe_allow_html=True)
+    st.caption("STEP 1 · ROUTE & VEHICLE PARAMETERS")
     transport_mode = st.selectbox("Service Class", ["Shared Bus / Taxi", "Private Ride-Hailing (Car)"])
     current_spot = st.selectbox("Current GPS Origin", list(PH_LANDMARKS.keys()))
     curr_lat, curr_lon = PH_LANDMARKS[current_spot]
 
     corridor = st.selectbox("Target Corridor", list(CORRIDOR_DISTANCES.keys()))
     auto_dist = CORRIDOR_DISTANCES[corridor]
-    st.caption(f"📍 Automatic Corridor Distance: **{auto_dist} km** (adjust below if taking a detour)")
+    st.info(f"📍 Automatic Corridor Distance: **{auto_dist} km** (adjust below if taking a detour)")
 
     c_a, c_b = st.columns(2)
     with c_a:
@@ -199,15 +142,12 @@ with left_col:
     calculate = st.button("Compute Route Telemetry, Receipt & Nearby Stations")
 
 with right_col:
-    st.markdown('<div class="card-label">STEP 2 · LIVE DISPATCH TELEMETRY & RECEIPT</div>', unsafe_allow_html=True)
+    st.caption("STEP 2 · LIVE DISPATCH TELEMETRY & RECEIPT")
 
     if not calculate:
-        st.markdown("""
-        <div class="transit-card" style="text-align:center; padding: 3rem 1.5rem; color: #64748B;">
-            <div style="font-size: 1.05rem; font-weight: 600; color: #0F172A; margin-bottom: 0.4rem;">Ready for Route Dispatch</div>
-            Select your Port Harcourt origin, corridor, and fuel level on the left to compute arrival times, itemized Naira receipts, GPS route map, and nearby filling stations.
-        </div>
-        """, unsafe_allow_html=True)
+        with st.container(border=True):
+            st.subheader("Ready for Route Dispatch")
+            st.write("Select your Port Harcourt origin, corridor, and fuel level on the left to compute arrival times, itemized Naira receipts, GPS route map, and nearby filling stations.")
     else:
         payload = {
             "distance_km": distance,
@@ -258,10 +198,48 @@ with right_col:
         else:
             st.success(f"✅ {fuel['alert_message']}")
 
-        # 2. 3 Structured KPI Cards
-        badge_class = "badge-heavy" if traffic == "Heavy Traffic" else ("badge-moderate" if traffic == "Moderate" else "badge-clear")
+        # 2. Key Metrics Row
         k1, k2, k3 = st.columns(3)
         with k1:
-            st.markdown(f"""
-            <div class="transit-card">
-        """)
+            with st.container(border=True):
+                st.metric("Estimated Arrival", f"{eta_mins} mins", traffic)
+        with k2:
+            with st.container(border=True):
+                st.metric("Estimated Tariff", f"₦{total_fare:,.2f}", transport_mode)
+        with k3:
+            with st.container(border=True):
+                st.metric("Nearest Station", f"{fuel['distance_to_station_km']} km", f"{int(fuel['distance_to_station_km']*1000)}m away")
+
+        # 3. Transparent Fare Receipt Breakdown
+        with st.container(border=True):
+            st.subheader("Transparent Fare Receipt Breakdown")
+            receipt_data = pd.DataFrame([
+                {"Charge Item": "Base Flag-Down Tariff", "Amount": f"₦{b['base_fare_ngn']:,.2f}"},
+                {"Charge Item": f"Distance Charge ({distance} km)", "Amount": f"₦{b['distance_charge_ngn']:,.2f}"},
+                {"Charge Item": f"Traffic Duration Charge ({eta_mins} mins)", "Amount": f"₦{b['time_charge_ngn']:,.2f}"},
+                {"Charge Item": "Rush-Hour / Rain Surge Multiplier", "Amount": f"{b['surge_multiplier']}x"},
+                {"Charge Item": "TOTAL CALCULATED FARE", "Amount": f"₦{total_fare:,.2f}"},
+            ])
+            st.dataframe(receipt_data, use_container_width=True, hide_index=True)
+
+        # 4. Interactive GPS Map + Top 5 Nearest Filling Stations
+        stations_df = pd.read_csv("data/filling_stations.csv")
+        active_stations = stations_df[stations_df["status"] == "Active"].copy()
+        active_stations["Distance (km)"] = active_stations.apply(
+            lambda r: haversine_km(curr_lat, curr_lon, r["latitude"], r["longitude"]), axis=1
+        )
+        nearby_top5 = active_stations.sort_values("Distance (km)").head(5).copy()
+        nearby_top5["Meters Away"] = (nearby_top5["Distance (km)"] * 1000).astype(int)
+
+        st.subheader("Live GPS Map · Origin vs. Nearby Stations")
+        pin_rows = [{"name": f"Your Location ({current_spot})", "lat": curr_lat, "lon": curr_lon, "color": [15, 23, 42, 255]}]
+        for idx, row in nearby_top5.iterrows():
+            pin_color = [220, 38, 38, 255] if row["name"] == fuel["nearest_station_name"] else [5, 150, 105, 255]
+            pin_rows.append({
+                "name": f"{row['name']} ({row['Distance (km)']} km)",
+                "lat": row["latitude"],
+                "lon": row["longitude"],
+                "color": pin_color
+            })
+
+        pins_df = pd.DataFrame(pin_rows)
