@@ -1,8 +1,6 @@
+# Set-Content -Path src\frontend.py -Value @"
 import sys
 import os
-from datetime import time
-from urllib.parse import urlencode
-
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 import streamlit as st
@@ -14,76 +12,214 @@ import pydeck as pdk
 from src.pricing import calculate_trip_fare
 from src.fuel_monitor import check_fuel_safety
 
-st.set_page_config(page_title="MetroGo AI", layout="wide")
-st.title("MetroGo: Port Harcourt AI Transit, Route & Fuel-Safety Co-Pilot")
+st.set_page_config(
+    page_title="MetroGo | Port Harcourt Transit & Fuel-Safety Telemetry",
+    page_icon="🚍",
+    layout="wide",
+    initial_sidebar_state="collapsed"
+)
+
+# Custom Human-Crafted Urban Transit Design System (CSS)
+st.markdown("""
+<style>
+    @import url('https://googleapis.com');
+
+    html, body, [class*="css"] {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: #F8FAFC;
+        color: #0F172A;
+    }
+
+    /* Hide default Streamlit clutter for a true web-app feel */
+    #MainMenu {visibility: hidden;}
+    footer {visibility: hidden;}
+    header {visibility: hidden;}
+    .block-container {
+        padding-top: 1.5rem;
+        padding-bottom: 2rem;
+        max-width: 1280px;
+    }
+
+    /* Top Civic Transit Header */
+    .metro-topbar {
+        background-color: #0F172A;
+        color: #FFFFFF;
+        padding: 1.1rem 1.75rem;
+        border-radius: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+    .metro-brand {
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .metro-sub {
+        font-size: 0.85rem;
+        color: #94A3B8;
+        font-weight: 400;
+    }
+    .status-pill {
+        background-color: rgba(16, 185, 129, 0.15);
+        color: #34D399;
+        border: 1px solid rgba(52, 211, 153, 0.3);
+        padding: 0.35rem 0.85rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+    }
+
+    /* Structured Cards */
+    .transit-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 1.4rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .card-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #64748B;
+        margin-bottom: 0.35rem;
+    }
+    .kpi-value {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 1.85rem;
+        font-weight: 700;
+        color: #0F172A;
+        line-height: 1.2;
+    }
+
+    /* Traffic Badges */
+    .badge-clear { background: #DCFCE7; color: #166534; padding: 3px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; display: inline-block; margin-top: 6px; }
+    .badge-moderate { background: #FEF3C7; color: #92400E; padding: 3px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; display: inline-block; margin-top: 6px; }
+    .badge-heavy { background: #FEE2E2; color: #991B1B; padding: 3px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; display: inline-block; margin-top: 6px; }
+
+    /* Itemized Receipt Table */
+    .receipt-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.55rem 0;
+        border-bottom: 1px dashed #E2E8F0;
+        font-size: 0.92rem;
+    }
+    .receipt-row:last-child { border-bottom: none; }
+    .receipt-mono { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+
+    /* Primary Action Button */
+    div.stButton > button:first-child {
+        background-color: #0F172A;
+        color: #FFFFFF;
+        border: none;
+        border-radius: 8px;
+        padding: 0.75rem 1.25rem;
+        font-weight: 600;
+        font-size: 0.95rem;
+        width: 100%;
+        transition: all 0.2s ease;
+    }
+    div.stButton > button:first-child:hover {
+        background-color: #1E293B;
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
+    }
+
+    /* Navigation Link Button */
+    .nav-btn {
+        display: inline-block;
+        background-color: #059669;
+        color: #FFFFFF !important;
+        text-decoration: none;
+        padding: 0.65rem 1.1rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.88rem;
+        margin-top: 0.75rem;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+# Top Navigation Bar
+st.markdown("""
+<div class="metro-topbar">
+    <div>
+        <div class="metro-brand">METROGO <span style="color:#38BDF8;">PORT HARCOURT</span></div>
+        <div class="metro-sub">Urban Transit Telemetry, Fare Transparency & Fuel-Safety Dispatch</div>
+    </div>
+    <div class="status-pill">● SYSTEM ONLINE</div>
+</div>
+""", unsafe_allow_html=True)
 
 @st.cache_resource
 def load_local_model():
     return joblib.load("src/eta_model.pkl")
 
-# Real Port Harcourt routes with automatic distances, start GPS & destination GPS
-PH_ROUTES = {
-    "Rumuokoro -> Garrison": {
-        "distance_km": 9.5, "start_lat": 4.8678, "start_lon": 7.0014, "end_lat": 4.8056, "end_lon": 7.0085
-    },
-    "Rumuokoro -> Choba (UniPort)": {
-        "distance_km": 8.0, "start_lat": 4.8678, "start_lon": 7.0014, "end_lat": 4.8942, "end_lon": 6.9125
-    },
-    "Rumuokoro -> Eleme Junction": {
-        "distance_km": 8.5, "start_lat": 4.8678, "start_lon": 7.0014, "end_lat": 4.8515, "end_lon": 7.0650
-    },
-    "Rumuokoro -> Mile 1 Market": {
-        "distance_km": 11.0, "start_lat": 4.8678, "start_lon": 7.0014, "end_lat": 4.7918, "end_lon": 6.9985
-    },
-    "Eleme Junction -> Onne Port": {
-        "distance_km": 22.0, "start_lat": 4.8515, "start_lon": 7.0650, "end_lat": 4.7235, "end_lon": 7.1510
-    },
-    "Airport Road (Rukpokwu) -> Rumuola": {
-        "distance_km": 14.0, "start_lat": 4.9021, "start_lon": 6.9982, "end_lat": 4.8325, "end_lon": 7.0049
-    },
-    "Ada George -> Peter Odili Road": {
-        "distance_km": 12.5, "start_lat": 4.8410, "start_lon": 6.9820, "end_lat": 4.8124, "end_lon": 7.0432
-    },
-    "Woji -> Trans-Amadi Layout": {
-        "distance_km": 4.5, "start_lat": 4.8270, "start_lon": 7.0515, "end_lat": 4.8165, "end_lon": 7.0310
-    },
-    "Mile 1 -> GRA Phase 2": {
-        "distance_km": 5.5, "start_lat": 4.7918, "start_lon": 6.9985, "end_lat": 4.8218, "end_lon": 6.9945
-    },
+PH_LANDMARKS = {
+    "Rumuokoro Roundabout": (4.8678, 7.0014),
+    "Eleme Junction": (4.8515, 7.0650),
+    "Garrison / Aba Road": (4.8056, 7.0085),
+    "Choba (East-West Road)": (4.8942, 6.9125),
+    "Airport Road (Rukpokwu)": (4.9021, 6.9982),
+    "Peter Odili Road": (4.8124, 7.0432),
+    "Trans-Amadi Industrial Layout": (4.8165, 7.0310),
+    "GRA Phase 2 (Tombia Street)": (4.8218, 6.9945),
 }
 
-col1, col2 = st.columns([1, 1.3])
+left_col, right_col = st.columns([1.05, 1.45], gap="large")
 
-with col1:
-    st.subheader("1. Plan Your Trip")
-    corridor = st.selectbox("Choose Route", list(PH_ROUTES.keys()))
-    route_info = PH_ROUTES[corridor]
-    distance = route_info["distance_km"]
-    curr_lat, curr_lon = route_info["start_lat"], route_info["start_lon"]
-    dest_lat, dest_lon = route_info["end_lat"], route_info["end_lon"]
+with left_col:
+    st.markdown('<div class="card-label">STEP 1 · ROUTE & VEHICLE PARAMETERS</div>', unsafe_allow_html=True)
+    transport_mode = st.selectbox("Service Class", ["Shared Bus / Taxi", "Private Ride-Hailing (Car)"])
+    current_spot = st.selectbox("Current GPS Origin", list(PH_LANDMARKS.keys()))
+    curr_lat, curr_lon = PH_LANDMARKS[current_spot]
 
-    st.info(f"Automatic Route Distance: **{distance} km**")
+    corridor = st.selectbox("Target Corridor", [
+        "Rumuokoro -> Garrison",
+        "Choba -> Eleme Junction",
+        "Mile 1 -> GRA Phase 2",
+        "Airport Road -> Rumuola",
+        "Woji -> Trans-Amadi",
+        "Rumuokwuta -> Oil Mill Market",
+        "Eleme Junction -> Onne Port",
+        "Ada George -> Peter Odili Road"
+    ])
 
-    dep_time = st.time_input("Select Your Departure Time", value=time(8, 0))
-    hour = dep_time.hour
+    c_a, c_b = st.columns(2)
+    with c_a:
+        distance = st.number_input("Distance (km)", min_value=0.5, max_value=150.0, value=14.0, step=0.5)
+    with c_b:
+        hour = st.number_input("Departure Hour (0–23)", min_value=0, max_value=23, value=17, step=1)
 
-    transport_mode = st.radio(
-        "Transport Mode",
-        ["Shared Bus / Taxi", "Private Ride-Hailing (Car)"],
-        horizontal=True
-    )
+    c_c, c_d = st.columns(2)
+    with c_c:
+        rain_choice = st.selectbox("Weather Condition", ["Clear / Dry", "Raining"])
+        is_raining = 1 if rain_choice == "Raining" else 0
+    with c_d:
+        fuel_left = st.number_input("Fuel in Tank (Liters)", min_value=0.0, max_value=100.0, value=2.0, step=0.5)
 
-    rain_choice = st.radio("Weather Condition", ["Clear / Dry", "Raining"], horizontal=True)
-    is_raining = 1 if rain_choice == "Raining" else 0
+    calculate = st.button("Compute Route Telemetry & Fuel Safety")
 
-    with st.expander("Driver / Rider Fuel-Safety Check (Optional)", expanded=True):
-        fuel_left = st.number_input("Fuel Remaining in Tank (Liters)", min_value=0.0, max_value=100.0, value=2.0, step=0.5)
+with right_col:
+    st.markdown('<div class="card-label">STEP 2 · LIVE DISPATCH TELEMETRY & RECEIPT</div>', unsafe_allow_html=True)
 
-    calculate = st.button("Get Route Directions, ETA & Fair Price", type="primary")
-
-with col2:
-    st.subheader("2. Live Route Map, Forecast & Navigation")
-    if calculate:
+    if not calculate:
+        st.markdown("""
+        <div class="transit-card" style="text-align:center; padding: 3rem 1.5rem; color: #64748B;">
+            <div style="font-size: 1.05rem; font-weight: 600; color: #0F172A; margin-bottom: 0.4rem;">Ready for Route Dispatch</div>
+            Select your Port Harcourt origin, corridor, and current fuel level on the left to compute arrival times, fair Naira tariffs, and nearest filling stations.
+        </div>
+        """, unsafe_allow_html=True)
+    else:
         payload = {
             "distance_km": distance,
             "hour_of_day": hour,
@@ -113,13 +249,7 @@ with col2:
             fuel_obj = check_fuel_safety(distance, eta_mins, fuel_left, 10.0, corridor, curr_lat, curr_lon)
             fuel = fuel_obj.model_dump()
 
-        m1, m2, m3 = st.columns(3)
-        m1.metric("Estimated Arrival", f"{eta_mins} mins", traffic)
-        m2.metric("Fair Price Estimate", f"₦{total_fare:,.0f}")
-        m3.metric("Nearest Station", f"{fuel['distance_to_station_km']} km")
-
-        st.write(f"**Receipt ({b['transport_mode']}):** Base ₦{b['base_fare_ngn']:,.0f} + Distance ₦{b['distance_charge_ngn']:,.0f} + Traffic Time ₦{b['time_charge_ngn']:,.0f} (Surge: {b['surge_multiplier']}x)")
-
+        # Fuel Safety Banner + Audio Chime
         if fuel["is_low_fuel"]:
             st.error(f"🚨 {fuel['alert_message']}")
             safe_voice_text = fuel["alert_message"].replace('"', '')
@@ -139,55 +269,4 @@ with col2:
         else:
             st.success(f"✅ {fuel['alert_message']}")
 
-        # Clean pin-only map: Start (Green), Nearest Filling Station (Yellow), Destination (Red)
-        markers = [
-            {"name": f"START: {corridor.split(' -> ')[0]}", "lat": curr_lat, "lon": curr_lon, "color": (0, 200, 83, 255), "radius": 280},
-            {"name": f"DESTINATION: {corridor.split(' -> ')[1]}", "lat": dest_lat, "lon": dest_lon, "color": (0, 200, 83, 255), "radius": 280},
-        ]
-        if fuel.get("station_lat") and fuel.get("station_lon"):
-            markers.append({
-                "name": f"FUEL STOP: {fuel['nearest_station_name']}",
-                "lat": fuel["station_lat"],
-                "lon": fuel["station_lon"],
-                "color": (0, 200, 83, 255),
-                "radius": 180
-            })
-        markers_df = pd.DataFrame(markers)
-
-        view_state = pdk.ViewState(
-            latitude=(curr_lat + dest_lat) / 2,
-            longitude=(curr_lon + dest_lon) / 2,
-            zoom=11.5,
-            pitch=0
-        )
-
-        pin_layer = pdk.Layer(
-            "ScatterplotLayer",
-            data=markers_df,
-            get_position=["lon", "lat"],
-            get_color="color",
-            get_radius="radius",
-            radius_min_pixels=7,
-            pickable=True
-        )
-
-        st.pydeck_chart(pdk.Deck(
-            layers=[pin_layer],
-            initial_view_state=view_state,
-            tooltip={"text": "{name}"}
-        ))
-        st.caption("🟢 **Green:** Start Point  |  🟡 **Yellow:** Nearest Filling Station  |  🔴 **Red:** Destination")
-
-        params = {
-            "api": "1",
-            "origin": f"{curr_lat},{curr_lon}",
-            "destination": f"{dest_lat},{dest_lon}",
-            "travelmode": "driving",
-        }
-        if fuel["is_low_fuel"] and fuel.get("station_lat"):
-            params["waypoints"] = f"{fuel['station_lat']},{fuel['station_lon']}"
-            gmaps_url = "https://google.com?" + urlencode(params)
-            st.link_button("🧭 Open Turn-by-Turn Directions in Google Maps (With Fuel Stop)", gmaps_url)
-        else:
-            gmaps_url = "https://google.com?" + urlencode(params)
-            st.link_button("🧭 Open Turn-by-Turn Directions in Google Maps", gmaps_url)
+        # 3 Structured KPI Cards
